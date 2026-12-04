@@ -4,6 +4,22 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
 
+    // Markdown renderer for the context block. The Web shell seeds the module
+    // table with `@deepseek-ai/dsh-client-ui-primitives` (the same
+    // MarkdownText the shipped cards use), so no build step, stylesheet, or
+    // `dsh.client.external` declaration is needed: its rules are global and
+    // theme-token based. Resolved once; a shell without it falls back to
+    // plain text instead of taking the card down with it.
+    let MarkdownText = null;
+    try {
+      const primitives = require('@deepseek-ai/dsh-client-ui-primitives');
+      if (primitives && typeof primitives.MarkdownText === 'function') {
+        MarkdownText = primitives.MarkdownText;
+      }
+    } catch {
+      MarkdownText = null;
+    }
+
     // Reserved answer id that carries the user's own supplementary note. It
     // belongs to no question; the Host tool descriptions and the prompt
     // section registered by this bundle's Host half explain it to the model.
@@ -28,6 +44,14 @@ window.__ModuleLoader__.load({
       required: '必答',
       recommended: '推荐',
       contextLabel: '背景材料',
+      // Code-fence and footnote labels for the context block's Markdown; the
+      // same wording the shipped cards take from the client locale.
+      mdCopy: '复制',
+      mdCopied: '复制成功',
+      mdCode: '代码块',
+      mdWrap: '自动换行',
+      mdUnwrap: '取消自动换行',
+      mdFootnotes: '脚注',
       supplementAdd: '添加补充说明',
       supplementTitle: '补充说明',
       supplementPlaceholder: '想额外告诉 Agent 的信息,不对应任何问题…',
@@ -46,9 +70,27 @@ window.__ModuleLoader__.load({
       required: 'required',
       recommended: 'Recommended',
       contextLabel: 'Context',
+      mdCopy: 'Copy',
+      mdCopied: 'Copied',
+      mdCode: 'Code block',
+      mdWrap: 'Wrap lines',
+      mdUnwrap: 'Do not wrap lines',
+      mdFootnotes: 'Footnotes',
       supplementAdd: 'Add a note',
       supplementTitle: 'Supplementary note',
       supplementPlaceholder: 'Anything else you want to tell the agent — belongs to no question…',
+    };
+
+    // The MarkdownText renderer reads `labels.code` without a fallback, so the
+    // context block always passes a complete set (shape fixed by the shipped
+    // card; only the strings vary by language).
+    const markdownLabels = {
+      code: {
+        copyLabel: T.mdCopy,
+        copiedLabel: T.mdCopied,
+        toolbarLabels: { codeLabel: T.mdCode, wrapLabel: T.mdWrap, unwrapLabel: T.mdUnwrap },
+      },
+      footnotes: T.mdFootnotes,
     };
 
     // ---------------------------------------------------------------------------
@@ -75,9 +117,19 @@ window.__ModuleLoader__.load({
 .aoq-body{overflow-y:auto;padding:2px 16px 6px}
 .aoq-q{padding:12px 0}
 .aoq-q+.aoq-q{border-top:1px solid var(--dsw-alias-border-l1)}
-.aoq-context{padding:12px 0 2px}
+.aoq-context{padding:12px 0 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .aoq-qheader{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
   color:var(--dsw-alias-label-secondary);margin-bottom:4px}
+/* A model-authored context title is a heading in its own right, not a generic
+   label: keep it readable at the card's own size without the uppercase treatment. */
+.aoq-contextTitle{font-size:13px;letter-spacing:0;text-transform:none;
+  color:var(--dsw-alias-label-primary);margin-bottom:6px}
+/* The Markdown rules (headings, paragraphs, lists, code fences) come from the
+   Web shell and already follow the theme; only trim the block's outer edges so
+   it sits flush inside the card, and let wide fences scroll inside the body. */
+.aoq-md{min-width:0}
+.aoq-md>div>:first-child{margin-top:0}
+.aoq-md>div>:last-child{margin-bottom:0}
 .aoq-qtext{font-weight:500;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
 .aoq-req{color:var(--dsw-alias-state-warn-primary);font-size:11px;font-weight:600;margin-left:6px}
 .aoq-textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;max-height:220px;resize:vertical;
@@ -223,12 +275,20 @@ window.__ModuleLoader__.load({
       const [busy, setBusy] = React.useState(false);
 
       const readOnly = review !== undefined;
-      // Batch-level context: the Host half rides it on the first question's
-      // service object; lift it back out and render it above the questions.
+      // Batch-level context: the Host half rides it (and its optional title)
+      // on the first question's service object; lift them back out and render
+      // the block above the questions. The content is Markdown, rendered by the
+      // shell's own MarkdownText; without it the raw text still shows.
       const contextText = typeof questions[0]?.context === 'string' ? questions[0].context : '';
+      const customTitle = typeof questions[0]?.contextTitle === 'string' && questions[0].contextTitle !== ''
+        ? questions[0].contextTitle
+        : '';
       const contextBlock = contextText === '' ? null : h('div', { className: 'aoq-context', key: 'context' },
-        h('div', { className: 'aoq-qheader' }, T.contextLabel),
-        h('div', { className: 'aoq-answer' }, contextText));
+        h('div', { className: customTitle === '' ? 'aoq-qheader' : 'aoq-qheader aoq-contextTitle' },
+          customTitle === '' ? T.contextLabel : customTitle),
+        MarkdownText !== null
+          ? h('div', { className: 'aoq-md' }, h(MarkdownText, { text: contextText, labels: markdownLabels }))
+          : h('div', { className: 'aoq-answer' }, contextText));
       const answerable = !readOnly && snap.channel !== 'none' && !snap.closed;
       const locked = !answerable || busy;
       // A required question left empty keeps the submit action disabled, the

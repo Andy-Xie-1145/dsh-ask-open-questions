@@ -7,6 +7,12 @@
  * with an agent-authored `placeholder` hint). The batch may mix both shapes
  * freely. `header` and `required` apply to either shape.
  *
+ * Context block: an optional batch-level `context` (Markdown: headings, lists,
+ * tables, code fences) rendered on the card above the first question, with an
+ * optional model-authored `context_title`. Like the service's own per-question
+ * fields, both ride on the first question's service object; the client half
+ * lifts them back out.
+ *
  * Replacement mechanism: the shipped plugin registers `ask_user_question` in
  * the global tool layer; this bundle registers the same name on every live
  * agent's own context (and on every future `agent/created`), and scoped
@@ -47,7 +53,7 @@ const SUPPLEMENT_SECTION = [
 
 const DESCRIPTION = [
   'Ask the user one or more questions and wait for the answers. One unified card renders both choice questions and open-ended questions, and a single batch may mix the two shapes freely.',
-  'Optional `context`: background information or material shown on the card above the first question; it belongs to no question and needs no answer.',
+  'Optional `context`: background information or material shown on the card above the first question, rendered as Markdown (headings, lists, tables, code fences); name it with `context_title`. It belongs to no question and needs no answer.',
   'Choice question: give `options` (each `{label, description?}`). The user picks one, or several with `multi_select: true`. Put the recommended option first and append "(Recommended)" to its label.',
   'Open-ended question: give no `options`; the user types free-form text into its own input box. `placeholder` is the hint shown inside the empty box — phrase it as guidance for what a good answer contains, in the user-facing language. Do not invent options just to offer an escape hatch: when the user must write the answer (a path, a description, an opinion), ask an open-ended question.',
   '`header` adds a short section label; `required` marks questions whose empty answer blocks you (optional questions may be left blank, which reports as skipped).',
@@ -62,6 +68,9 @@ function isNonEmptyString(value) {
 
 /** Upper bound on the optional context block; keeps the card renderable. */
 const MAX_CONTEXT_LENGTH = 20000;
+
+/** Upper bound on the context block's title; it is a heading, not a paragraph. */
+const MAX_CONTEXT_TITLE_LENGTH = 80;
 
 /**
  * Validate the optional batch-level context block.
@@ -78,6 +87,28 @@ function validateContext(context) {
     throw new Error(`context must be at most ${MAX_CONTEXT_LENGTH} characters`);
   }
   return trimmed;
+}
+
+/**
+ * Validate the optional title of the context block. A title without a
+ * context block has nothing to name, so it is rejected rather than ignored.
+ * @param {unknown} title - model-supplied context_title value.
+ * @param {string|undefined} context - the validated context, if any.
+ * @returns {string|undefined} the title with whitespace collapsed to single spaces.
+ */
+function validateContextTitle(title, context) {
+  if (title === undefined) return undefined;
+  if (context === undefined) {
+    throw new Error('context_title requires context');
+  }
+  if (typeof title !== 'string' || title.trim() === '') {
+    throw new Error('context_title must be a non-empty string when provided');
+  }
+  const collapsed = title.trim().replace(/\s+/g, ' ');
+  if (collapsed.length > MAX_CONTEXT_TITLE_LENGTH) {
+    throw new Error(`context_title must be at most ${MAX_CONTEXT_TITLE_LENGTH} characters`);
+  }
+  return collapsed;
 }
 
 /**
@@ -171,7 +202,11 @@ function makeDefinition(ctx) {
       properties: {
         context: {
           type: 'string',
-          description: 'Optional background information or material for this batch, shown on the card above the first question. It belongs to no question and needs no answer; keep it to what helps the user decide.',
+          description: 'Optional background information or material for this batch, shown on the card above the first question and rendered as Markdown (headings, lists, tables, code fences). It belongs to no question and needs no answer; keep it to what helps the user decide.',
+        },
+        context_title: {
+          type: 'string',
+          description: 'Optional title for the context block, such as "Changes under review" or "背景". Plain text; defaults to a generic label. Requires `context`.',
         },
         questions: {
           type: 'array',
@@ -276,11 +311,14 @@ function makeDefinition(ctx) {
     async execute(args, exec) {
       validateQuestions(args.questions);
       const context = validateContext(args.context);
+      const contextTitle = validateContextTitle(args.context_title, context);
       const serviceQuestions = args.questions.map(toServiceQuestion);
       // The service card layer reads per-question fields only, so the
-      // batch-level context rides on the first question; the client half
-      // lifts it back out and renders it above the questions.
+      // batch-level context (and its title) rides on the first question; the
+      // client half lifts them back out and renders the block above the
+      // questions.
       if (context !== undefined) serviceQuestions[0].context = context;
+      if (contextTitle !== undefined) serviceQuestions[0].contextTitle = contextTitle;
       const result = await ctx.userQuestions.ask({
         questions: serviceQuestions,
         ...(exec.agent !== undefined ? { agent: exec.agent } : {}),

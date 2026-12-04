@@ -6,13 +6,13 @@
 
 A [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) bundle that turns the
 shipped `ask_user_question` tool into a **unified question card**. Two headline upgrades: a batch
-**context block** that renders the background material right on the card — no scrolling back
-through the model's reply to reconstruct what is being asked, and no fighting with the card UI —
-and **first-class open-ended questions** with a native floating `placeholder` hint, explicit
-question shapes rather than a free-text box bolted onto choice options. On top of that: choice and
-open-ended questions mix freely in one call, per-question `required` flags, and a supplementary
-note that answers nothing. The shipped tool is shadowed, not modified — no DSH installation file is
-touched.
+**context block** that renders the background material right on the card — Markdown, under a title
+the model chooses; no scrolling back through the model's reply to reconstruct what is being asked,
+and no fighting with the card UI — and **first-class open-ended questions** with a native floating
+`placeholder` hint, explicit question shapes rather than a free-text box bolted onto choice
+options. On top of that: choice and open-ended questions mix freely in one call, per-question
+`required` flags, and a supplementary note that answers nothing. The shipped tool is shadowed, not
+modified — no DSH installation file is touched.
 
 中文说明见 [README.zh-CN.md](./README.zh-CN.md)。
 
@@ -24,17 +24,20 @@ touched.
 | Open-ended input | Free-text box with fixed placeholder text ("Type your answer") | Open-ended questions with a model-authored `placeholder` hint |
 | Required semantics | Fixed UI: every question must be answered or explicitly skipped | Per-question `required` flag — an empty answer blocks the agent |
 | Supplementary note | — | Batch-level note that belongs to no question, delivered as the top-level `supplement` string |
-| Batch context | — (the service has a per-question `detail` field, but the tool cannot set it) | `context` string rendered under the card title, above the first question |
+| Batch context | — (the service has a per-question `detail` field, but the tool cannot set it) | `context` rendered as Markdown under the card title, above the first question, with an optional `context_title` |
 | Batch timeout | Optional timed mode (120 s default, per-call override; expiry returns `pending` and the questions stay answerable) | Always waits in the foreground until submitted; aborting the turn cancels the wait |
 | Shipped special cards | — (native) | Timed countdown cards and plan-review approval cards pass through untouched |
 
 ## What you get
 
 - **Batch context on the card.** The model may pass an optional `context` string (background
-  information or material); the card renders it between the title and the first question. The user
-  sees the full picture at the moment of choice instead of excavating the conversation, and the
-  block is part of the card itself, so it never collides with the card UI. It belongs to no
-  question and needs no answer.
+  information or material); the card renders it between the title and the first question **as
+  Markdown** — headings, lists, tables, code fences with a copy button — through the same renderer
+  the chat uses, so it follows the theme and its labels follow the user's language. An optional
+  `context_title` names the block ("Changes under review", "背景"); without one the card uses a
+  generic label. The user sees the full picture at the moment of choice instead of excavating the
+  conversation, and the block is part of the card itself, so it never collides with the card UI.
+  It belongs to no question and needs no answer.
 - **Explicit open-ended questions.** An open question is a first-class question shape with a
   native, agent-authored `placeholder` hint floating in the answer box — not a free-text afterthought
   attached to a choice question.

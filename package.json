@@ -1,7 +1,7 @@
 {
   "name": "@local/ask-open-questions",
-  "version": "1.1.0",
-  "description": "Unified mixed-question ask_user_question card for DSH: choice and open-ended questions in one batch, with a free-form supplementary note.",
+  "version": "1.2.0",
+  "description": "Unified mixed-question ask_user_question card for DSH: choice and open-ended questions in one batch, a Markdown context block, and a free-form supplementary note.",
   "license": "MIT",
   "repository": {
     "type": "git",
