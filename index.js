@@ -310,8 +310,16 @@ function makeDefinition(ctx) {
     },
     async execute(args, exec) {
       validateQuestions(args.questions);
-      const context = validateContext(args.context);
-      const contextTitle = validateContextTitle(args.context_title, context);
+      // The context block sits "above the first question", and callers
+      // sometimes attach it to that question instead of the batch; accept
+      // both placements, the batch-level one winning, so the block is never
+      // dropped silently.
+      const first = args.questions[0];
+      const context = validateContext(args.context !== undefined ? args.context : first.context);
+      const contextTitle = validateContextTitle(
+        args.context_title !== undefined ? args.context_title : first.context_title,
+        context,
+      );
       const serviceQuestions = args.questions.map(toServiceQuestion);
       // The service card layer reads per-question fields only, so the
       // batch-level context (and its title) rides on the first question; the
