@@ -52,13 +52,9 @@ const SUPPLEMENT_SECTION = [
 ].join(' ');
 
 const DESCRIPTION = [
-  'Ask the user one or more questions and wait for the answers. One unified card renders both choice questions and open-ended questions, and a single batch may mix the two shapes freely.',
-  'Optional `context`: background information or material shown on the card above the first question; name it with `context_title`. It belongs to no question and needs no answer.',
-  'Choice question: give `options` (each `{label, description?}`). The user picks one, or several with `multi_select: true`. Put the recommended option first and append "(Recommended)" to its label.',
-  'Open-ended question: give no `options`; the user types free-form text into its own input box. `placeholder` is the hint shown inside the empty box — phrase it as guidance for what a good answer contains, in the user-facing language. Do not invent options just to offer an escape hatch: when the user must write the answer (a path, a description, an opinion), ask an open-ended question.',
-  '`header` adds a short section label; `required` marks questions whose empty answer blocks you (optional questions may be left blank, which reports as skipped).',
-  'The user sees all questions of one call at once, may attach one supplementary note that belongs to no question, and submits everything as one batch; the call waits until the batch arrives.',
-  'The result echoes one item per question as {id, selected, answer, skipped} — `selected` holds chosen option labels (empty for open-ended questions), `answer` holds typed text (the open-ended answer, or custom text entered next to a choice), and `skipped` is true when the user left the question empty. A non-empty top-level `supplement` string is the user\'s own note; it answers no question.',
+  'Ask the user one or more questions and wait for the answers. One call opens one card showing every question at once; the result arrives when the user submits the batch.',
+  'Each question takes one of two shapes, and a call may mix them freely. A choice question lists `options` and the user picks from them. An open-ended question has no options and the user types free text — the shape for anything the user must write (a path, a description, an opinion).',
+  'Result: `{answers: [{id, selected, answer, skipped}], supplement?}`, one answer per question in question order; `skipped` marks a question the user left empty.',
 ].join(' ');
 
 /** Non-empty string check for model-supplied fields. */
@@ -202,37 +198,37 @@ function makeDefinition(ctx) {
       properties: {
         context: {
           type: 'string',
-          description: 'Optional background information or material for this batch, shown on the card above the first question. It belongs to no question and needs no answer; keep it to what helps the user decide.',
+          description: 'Background information shown on the card above the first question, for reference: it is not a question and is never answered. Keep it to what helps the user decide.',
         },
         context_title: {
           type: 'string',
-          description: 'Optional title for the context block, such as "Changes under review" or "背景". Plain text; defaults to a generic label. Requires `context`.',
+          description: 'Title for the context block, such as "Changes under review" or "背景"; plain text, falling back to a generic label. Requires `context`.',
         },
         questions: {
           type: 'array',
-          description: `One to ${MAX_QUESTIONS} questions; each is a choice question (with options) or an open-ended question (without). Choice and open-ended questions may mix freely in one batch.`,
+          description: `1–${MAX_QUESTIONS} questions; each is a choice question (with options) or an open-ended question (without).`,
           items: {
             type: 'object',
             additionalProperties: false,
             properties: {
               id: {
                 type: 'string',
-                description: 'Stable id for this question; echoed in the answer.',
+                description: 'Stable id for this question, echoed in the answer.',
               },
               question: {
                 type: 'string',
-                description: 'The question itself, shown above the answer area.',
+                description: 'The question itself, shown above its answer area.',
               },
               options: {
                 type: 'array',
-                description: 'Choices that make this a choice question. Omit to ask an open-ended question answered as free-form text.',
+                description: 'Choices that make this a choice question. Omit to ask an open-ended question answered as free text.',
                 items: {
                   type: 'object',
                   additionalProperties: false,
                   properties: {
                     label: {
                       type: 'string',
-                      description: 'Short user-facing option label. Mark a recommendation by appending "(Recommended)".',
+                      description: 'Short user-facing label. To recommend an option, list it first and append "(Recommended)" to its label.',
                     },
                     description: {
                       type: 'string',
@@ -248,7 +244,7 @@ function makeDefinition(ctx) {
               },
               placeholder: {
                 type: 'string',
-                description: 'Open-ended questions only: hint shown inside the empty answer box (floating placeholder text). Describe what a good answer contains; use the user-facing language.',
+                description: 'Open-ended questions only: hint shown inside the empty answer box. Describe what a good answer contains, in the user-facing language.',
               },
               header: {
                 type: 'string',
