@@ -13,8 +13,11 @@ window.__ModuleLoader__.load({
     let MarkdownText = null;
     try {
       const primitives = require('@deepseek-ai/dsh-client-ui-primitives');
-      if (primitives && typeof primitives.MarkdownText === 'function') {
-        MarkdownText = primitives.MarkdownText;
+      const candidate = primitives && primitives.MarkdownText;
+      // `React.memo(...)` returns an exotic object (`{ $$typeof, type }`),
+      // not a function, so accept both shapes.
+      if (typeof candidate === 'function' || (candidate && typeof candidate.type === 'function')) {
+        MarkdownText = candidate;
       }
     } catch {
       MarkdownText = null;
