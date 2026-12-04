@@ -53,7 +53,7 @@ const SUPPLEMENT_SECTION = [
 
 const DESCRIPTION = [
   'Ask the user one or more questions and wait for the answers. One unified card renders both choice questions and open-ended questions, and a single batch may mix the two shapes freely.',
-  'Optional `context`: background information or material shown on the card above the first question, rendered as Markdown (headings, lists, tables, code fences); name it with `context_title`. It belongs to no question and needs no answer.',
+  'Optional `context`: background information or material shown on the card above the first question; name it with `context_title`. It belongs to no question and needs no answer.',
   'Choice question: give `options` (each `{label, description?}`). The user picks one, or several with `multi_select: true`. Put the recommended option first and append "(Recommended)" to its label.',
   'Open-ended question: give no `options`; the user types free-form text into its own input box. `placeholder` is the hint shown inside the empty box — phrase it as guidance for what a good answer contains, in the user-facing language. Do not invent options just to offer an escape hatch: when the user must write the answer (a path, a description, an opinion), ask an open-ended question.',
   '`header` adds a short section label; `required` marks questions whose empty answer blocks you (optional questions may be left blank, which reports as skipped).',
@@ -202,7 +202,7 @@ function makeDefinition(ctx) {
       properties: {
         context: {
           type: 'string',
-          description: 'Optional background information or material for this batch, shown on the card above the first question and rendered as Markdown (headings, lists, tables, code fences). It belongs to no question and needs no answer; keep it to what helps the user decide.',
+          description: 'Optional background information or material for this batch, shown on the card above the first question. It belongs to no question and needs no answer; keep it to what helps the user decide.',
         },
         context_title: {
           type: 'string',
