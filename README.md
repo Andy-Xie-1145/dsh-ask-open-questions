@@ -1,7 +1,7 @@
 # dsh-ask-open-questions
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red?style=flat-square)](./LICENSE)
 ![DSH >=0.2 <0.4](https://img.shields.io/badge/dsh-%3E%3D0.2%20%3C0.4-4D6BFE?style=flat-square)
 
 A [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) bundle that turns the
@@ -116,4 +116,5 @@ directory, it does not copy it).
 
 ## License
 
-[MIT](./LICENSE)
+Source-available under the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE), SPDX identifier
+`LicenseRef-MITNC-1.0`. Not an OSI-approved open-source license.

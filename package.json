@@ -1,8 +1,8 @@
 {
   "name": "@local/ask-open-questions",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Unified mixed-question ask_user_question card for DSH: choice and open-ended questions in one batch, a Markdown context block, and a free-form supplementary note.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Andy-Xie-1145/dsh-ask-open-questions.git"

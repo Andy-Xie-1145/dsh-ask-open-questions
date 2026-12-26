@@ -1,7 +1,7 @@
 # dsh-ask-open-questions
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red?style=flat-square)](./LICENSE)
 ![DSH >=0.2 <0.4](https://img.shields.io/badge/dsh-%3E%3D0.2%20%3C0.4-4D6BFE?style=flat-square)
 
 一个 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness)组合包，把自带的
@@ -96,4 +96,5 @@ Host 半区还注册了一段 prompt section，向模型说明两种题型、pla
 
 ## 许可证
 
-[MIT](./LICENSE)
+以 [MIT + NO CLAUDE License（MITNC-1.0）](./LICENSE) 源码可见发布，SPDX 标识符
+`LicenseRef-MITNC-1.0`。它不是 OSI 认可的开源许可证。
