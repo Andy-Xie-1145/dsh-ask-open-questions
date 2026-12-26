@@ -199,11 +199,15 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------------------
     // Recognition — the carrier contract this bundle renders.
     //
-    // This bundle claims every generic question card (its own open questions AND
+    // This bundle claims generic question cards only (its own open questions AND
     // the shipped choice questions, so both gain the supplementary-note area).
-    // Plan reviews stay with the shipped presentation, and a card with a live
-    // countdown (a timed ask under a timed preset) falls back to the shipped
-    // composer, which owns the ticking UX.
+    // Specialized presentations stay with the renderer that owns them:
+    // intent-bearing questions (Computer Use approvals, plan reviews) and
+    // host-emitted notices carrying `detail` (the Computer Use first-use notice)
+    // have dedicated composer entries; a card with a live countdown falls back
+    // to the shipped composer, which owns the ticking UX. Claiming any of those
+    // would show their raw provider options as generic choices and hide their
+    // localized display, warning copy, and fixed actions.
     // ---------------------------------------------------------------------------
     function claimCarrier(pendingInteraction) {
       if (!pendingInteraction || typeof pendingInteraction !== 'object') return null;
@@ -212,13 +216,18 @@ window.__ModuleLoader__.load({
       if (!Array.isArray(questions) || questions.length === 0) return null;
       if (!questions.every((q) => Boolean(q) && typeof q === 'object'
         && typeof q.id === 'string' && typeof q.question === 'string')) return null;
+      // A presentation intent or `detail` marks a host-owned card we cannot
+      // faithfully render: our card knows neither intent semantics nor `detail`.
+      if (questions.some((q) => (q.intent !== undefined && q.intent !== null) || q.detail !== undefined)) {
+        return null;
+      }
       if (typeof pendingInteraction.answer !== 'function'
         || typeof pendingInteraction.dismiss !== 'function'
         || typeof pendingInteraction.getSnapshot !== 'function'
         || typeof pendingInteraction.subscribe !== 'function') return null;
       try {
         const snap = pendingInteraction.getSnapshot();
-        if (snap && snap.countdown !== undefined) return null;
+        if (snap && (snap.countdown !== undefined || snap.autoReject !== undefined)) return null;
       } catch {
         return null;
       }
@@ -482,13 +491,14 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
-        // Register into the composer chain ahead of the shipped question card
-        // (priority below 0 tries first). A null select falls through to the
-        // stock composer, so plan reviews and timed countdown cards keep the
-        // shipped presentation.
+        // Register into the composer chain ahead of the shipped generic card
+        // (default priority 0), but behind the specialized CUA takeovers at -1.
+        // A null select falls through, so approvals, the Computer Use first-use
+        // notice, plan reviews, and timed countdown cards keep their own
+        // presentation; the carrier checks above do not depend on this order.
         ctx.slots.inject('conversation.composer', () => ctx.slots.register({
           name: 'conversation.composer',
-          priority: -10,
+          priority: -0.5,
           select: ({ pendingInteraction }) => claimCarrier(pendingInteraction) ? pendingInteraction : null,
         }, OpenQuestionsForm));
       },

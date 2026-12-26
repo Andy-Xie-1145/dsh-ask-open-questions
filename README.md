@@ -26,7 +26,7 @@ modified — no DSH installation file is touched.
 | Supplementary note | — | Batch-level note that belongs to no question, delivered as the top-level `supplement` string |
 | Batch context | — (the service has a per-question `detail` field, but the tool cannot set it) | `context` rendered as Markdown under the card title, above the first question, with an optional `context_title` |
 | Batch timeout | Optional timed mode (120 s default, per-call override; expiry returns `pending` and the questions stay answerable) | Always waits in the foreground until submitted; aborting the turn cancels the wait |
-| Shipped special cards | — (native) | Timed countdown cards and plan-review approval cards pass through untouched |
+| Shipped special cards | — (native) | Timed countdown cards, plan-review approvals, and Computer Use cards (first-use notice, app-access and system-input approvals) pass through to their own renderers untouched |
 
 ## What you get
 
@@ -60,8 +60,10 @@ modified — no DSH installation file is touched.
   ```
 
 - **Bilingual UI.** The card copy follows the browser language (English / 简体中文).
-- **Shipped-card compatible.** The client half deliberately passes through the shipped timed
-  countdown card and the plan-review approval card untouched.
+- **Shipped-card compatible.** The client half deliberately yields to specialized takeovers:
+  timed countdown cards, plan-review approval cards, and Computer Use cards (the first-use notice
+  and the application-access / system-input approvals) keep their official localized presentation
+  and fixed actions.
 
 ## How it works
 
@@ -97,8 +99,8 @@ directory, it does not copy it).
 ## Compatibility
 
 - **Supported DSH range: `>=0.2.0-0 <0.4`** (declared as `engines.dsh`; prereleases participate).
-  Built and verified on `0.2.1-rc.5` and `0.2.2-rc.5`. The range covers the whole `0.2.x` line and
-  `0.3.x`, so
+  Built and verified on `0.2.1-rc.5` and `0.2.2-rc.5`; the Computer Use passthrough is checked
+  against the `0.3.0-rc.5` composer chain. The range covers the whole `0.2.x` line and `0.3.x`, so
   forward releases install without any manual approval; `0.1.x` and `0.4+` are refused because the
   scoped tool-registry surface the bundle relies on is not guaranteed there. On an out-of-range
   runtime, DSH blocks activation and offers an explicit version exemption
