@@ -22,8 +22,13 @@
  * Supplementary note: the Web card rendered by this bundle's client half lets
  * the user attach a note that belongs to no question. The card appends it to
  * the answer batch as an item whose id is `__supplement__`; this tool lifts
- * that item into a top-level `supplement` result field. A prompt section
- * registered below teaches the model the convention.
+ * that item into a top-level `supplement` result field. The tool definition's
+ * `guidance` teaches the model the convention while the replacement is active.
+ *
+ * DSH 0.3.0: the definition declares `host: 'independent'` (a question does
+ * not depend on the execution host) and carries its prompt section as
+ * `guidance`, which the tool registry shows only while the viewing scope
+ * resolves this definition.
  *
  * This file imports nothing: the definition carries final JSON Schema shapes
  * (the registry projects `parameters` verbatim and validates `output.schema`
@@ -32,7 +37,7 @@
  */
 
 export const name = 'ask-open-questions';
-export const inject = ['tools', 'userQuestions', 'systemPrompt', 'agents'];
+export const inject = ['tools', 'userQuestions', 'agents'];
 
 /** Upper bound on questions per call; keeps the form card usable. */
 const MAX_QUESTIONS = 8;
@@ -192,7 +197,13 @@ function toServiceQuestion(question) {
 function makeDefinition(ctx) {
   return {
     name: 'ask_user_question',
+    host: 'independent',
     description: DESCRIPTION,
+    guidance: {
+      section: 'ask-open-questions: supplement',
+      order: 'HARNESS_SOURCE',
+      text: SUPPLEMENT_SECTION,
+    },
     parameters: {
       type: 'object',
       properties: {
@@ -383,12 +394,6 @@ function replaceFor(ctx, agent) {
 }
 
 export function apply(ctx, _config = {}) {
-  // Teach the model the supplementary-note convention (global prompt section).
-  ctx.systemPrompt.section({
-    name: 'ask-open-questions: supplement',
-    order: 10000,
-    text: SUPPLEMENT_SECTION,
-  });
   // Live agents at activation time.
   for (const agent of ctx.agents.list()) replaceFor(ctx, agent);
   // Every future agent (fresh creation, resume, teammates, subagents).

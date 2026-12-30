@@ -2,7 +2,7 @@
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red?style=flat-square)](./LICENSE)
-![DSH >=0.2 <0.4](https://img.shields.io/badge/dsh-%3E%3D0.2%20%3C0.4-4D6BFE?style=flat-square)
+![DSH >=0.3.0-rc.5 <0.4](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.5%20%3C0.4-4D6BFE?style=flat-square)
 
 A [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/deepseek-harness) bundle that turns the
 shipped `ask_user_question` tool into a **unified question card**. Two headline upgrades: a batch
@@ -79,8 +79,9 @@ The bundle has two halves:
   `__supplement__`, and re-opens a closed card from its transcript row. The Host tool lifts that
   item into the top-level `supplement` field.
 
-A prompt section registered by the Host half teaches the model the question shapes, the
-placeholder convention, and the supplementary-note convention.
+The tool definition's `guidance` section teaches the model the supplementary-note convention; the
+DSH 0.3.0 tool registry renders it only while the scoped replacement resolves for the viewing
+agent.
 
 ## Install
 
@@ -98,17 +99,21 @@ directory, it does not copy it).
 
 ## Compatibility
 
-- **Supported DSH range: `>=0.2.0-0 <0.4`** (declared as `engines.dsh`; prereleases participate).
-  Built and verified on `0.2.1-rc.5` and `0.2.2-rc.5`; the Computer Use passthrough is checked
-  against the `0.3.0-rc.5` composer chain. The range covers the whole `0.2.x` line and `0.3.x`, so
-  forward releases install without any manual approval; `0.1.x` and `0.4+` are refused because the
-  scoped tool-registry surface the bundle relies on is not guaranteed there. On an out-of-range
-  runtime, DSH blocks activation and offers an explicit version exemption
-  (`dsh plugin allow-version`, or the plugin manager) if you accept the risk.
-- Built and tested against DSH's cordis tool registry with scoped-layer shadowing
-  (`tools.register` through `agent.ctx`).
+- **Supported DSH range: `>=0.3.0-rc.5 <0.4`** (declared as `engines.dsh`; prereleases participate).
+  Built and verified on `0.3.0-rc.5`, the running 0.3.0 release. The range accepts later `0.3.x`
+  releases and prereleases; `0.2.x` and `0.4+` are refused because the 0.3.0 tool-definition
+  contract this bundle relies on is not guaranteed there. On an out-of-range runtime, DSH blocks
+  activation and offers an explicit version exemption (`dsh plugin allow-version`, or the plugin
+  manager) if you accept the risk.
+- Built for the DSH 0.3.0 tool registry: scoped-layer shadowing through `agent.ctx.tools.register`,
+  `host: 'independent'` so the question tool works under any execution-host selection, and
+  definition-owned `guidance` so the supplementary-note section renders only while the replacement
+  resolves. The client renders Markdown through `@deepseek-ai/dsh-client-ui-primitives/client`, the
+  0.3.0 dynamic-package specifier for the shared `MarkdownText` component.
 - The client half declares its injections so it composes with
-  `@deepseek-ai/dsh-client-ui-user-questions` and `@deepseek-ai/dsh-client-ui-conversation`.
+  `@deepseek-ai/dsh-client-ui-user-questions` and `@deepseek-ai/dsh-client-ui-conversation`, and
+  leaves Computer Use approvals, the first-use notice, and timed or auto-reject cards to their
+  dedicated renderers.
 - **Runtime toggles are not persistent on DSH 0.2.2+.** The loader now keeps patch-inserted bundle
   rows (this bundle among them) owned by their patch, so enabling or disabling the bundle from the
   plugin page at runtime no longer survives a restart — the profile configuration wins on the next

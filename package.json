@@ -1,6 +1,6 @@
 {
   "name": "@local/ask-open-questions",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "Unified mixed-question ask_user_question card for DSH: choice and open-ended questions in one batch, a Markdown context block, and a free-form supplementary note.",
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
@@ -17,7 +17,7 @@
   "type": "module",
   "exports": { ".": "./index.js", "./client": "./client.js" },
   "engines": {
-    "dsh": ">=0.2.0-0 <0.4"
+    "dsh": ">=0.3.0-rc.5 <0.4"
   },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
