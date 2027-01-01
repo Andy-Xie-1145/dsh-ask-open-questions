@@ -25,10 +25,10 @@
  * that item into a top-level `supplement` result field. The tool definition's
  * `guidance` teaches the model the convention while the replacement is active.
  *
- * DSH 0.3.0: the definition declares `host: 'independent'` (a question does
- * not depend on the execution host) and carries its prompt section as
- * `guidance`, which the tool registry shows only while the viewing scope
- * resolves this definition.
+ * DSH 0.3.0 and later (including 0.4.0): the definition declares
+ * `host: 'independent'` (a question does not depend on the execution host)
+ * and carries its prompt section as `guidance`, which the tool registry
+ * shows only while the viewing scope resolves this definition.
  *
  * This file imports nothing: the definition carries final JSON Schema shapes
  * (the registry projects `parameters` verbatim and validates `output.schema`

@@ -2,7 +2,7 @@
 
 [![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red?style=flat-square)](./LICENSE)
-![DSH >=0.3.0-rc.5 <0.4](https://img.shields.io/badge/dsh-%3E%3D0.3.0--rc.5%20%3C0.4-4D6BFE?style=flat-square)
+![DSH >=0.4.0-rc.2 <0.5](https://img.shields.io/badge/dsh-%3E%3D0.4.0--rc.2%20%3C0.5-4D6BFE?style=flat-square)
 
 一个 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness)组合包，把自带的
 `ask_user_question` 工具升级为**统一提问卡**。两大招牌升级：批次级**背景材料块**把上下文直接
@@ -82,19 +82,23 @@ English documentation: [README.md](./README.md)。
 
 ## 兼容性
 
-- **支持的 DSH 范围：`>=0.3.0-rc.5 <0.4`**（通过 `engines.dsh` 声明，预发布版本参与匹配）。
-  已在当前运行的 `0.3.0-rc.5` 上构建并验证。范围接受后续 `0.3.x` 发布与预发布；`0.2.x` 与
-  `0.4+` 会被拒绝——本组合包依赖的 0.3.0 工具定义契约不保证在那些版本可用。超出范围时 DSH 会
-  阻止激活，并提供显式版本豁免流程（`dsh plugin allow-version` 或插件管理器），风险自担。
-- 面向 DSH 0.3.0 工具注册表构建：经 `agent.ctx.tools.register` 做 scoped-layer 遮蔽；声明
+- **支持的 DSH 范围：`>=0.4.0-rc.2 <0.5`**（通过 `engines.dsh` 声明，预发布版本参与匹配）。
+  已针对当前运行的 `0.4.0-rc.2` 完成适配与检查。范围接受后续 `0.4.x` 发布与预发布；`0.3.x` 及
+  更早版本与 `0.5+` 会被拒绝——本组合包依赖的 0.4.0 工具定义与客户端契约不保证在那些版本可用。
+  超出范围时 DSH 会阻止激活，并提供显式版本豁免流程（`dsh plugin allow-version` 或插件管理器），
+  风险自担。
+- 面向 DSH 0.4.0 工具注册表构建：经 `agent.ctx.tools.register` 做 scoped-layer 遮蔽；声明
   `host: 'independent'`，使提问工具在任意执行宿主选择下都可用；把补充说明提示作为 `guidance`
-  挂在工具定义上，只在替换定义生效时渲染。客户端通过 0.3.0 动态包的
+  挂在工具定义上，只在替换定义生效时渲染。客户端通过动态包的
   `@deepseek-ai/dsh-client-ui-primitives/client` 入口使用共享 `MarkdownText` 组件渲染 Markdown。
+- 卡片仍是 `conversation.composer` 接管：0.4.0 把宽度变量重置限制在消息列，composer 区域仍继承
+  `--dsh-chat-content-width` 与 `--dsh-composer-side-clearance`，因此卡片尺寸不受影响，并继续通过
+  `--dsw-*` 令牌跟随当前主题。
 - 客户端半区声明了对 `@deepseek-ai/dsh-client-ui-user-questions` 与
   `@deepseek-ai/dsh-client-ui-conversation` 的注入依赖；Computer Use 审批、首次使用提示以及
   timed / auto-reject 卡片仍交给各自的专用渲染器。
-- **运行时启停在 DSH 0.2.2+ 不持久**：装载器现在把补丁插入的 bundle 行（含本插件）归补丁所有，
-  在插件页运行时启用/停用不再跨重启保留——下次启动以 profile 配置为准。
+- **运行时启停不持久**：装载器把补丁插入的 bundle 行（含本插件）归补丁所有，在插件页运行时
+  启用/停用不再跨重启保留——下次启动以 profile 配置为准。
 
 ## 许可证
 

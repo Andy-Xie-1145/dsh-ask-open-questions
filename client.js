@@ -4,13 +4,13 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const h = React.createElement;
 
-    // Markdown renderer for the context block. In DSH 0.3.0 ui-primitives is
-    // an `immediately` dynamic plugin package, so its documented browser
-    // specifier is `<package>/client`; older shells served the same exports
-    // from the package root. No build step, stylesheet, or `dsh.client.external`
-    // declaration is needed: the renderer's rules are global and
-    // theme-token based. Resolved once; a shell without it falls back to
-    // plain text instead of taking the card down with it.
+    // Markdown renderer for the context block. Since DSH 0.3.0 (unchanged in
+    // 0.4.0) ui-primitives is an `immediately` dynamic plugin package, so its
+    // documented browser specifier is `<package>/client`; older shells served
+    // the same exports from the package root. No build step, stylesheet, or
+    // `dsh.client.external` declaration is needed: the renderer's rules are
+    // global and theme-token based. Resolved once; a shell without it falls
+    // back to plain text instead of taking the card down with it.
     let MarkdownText = null;
     for (const specifier of ['@deepseek-ai/dsh-client-ui-primitives/client', '@deepseek-ai/dsh-client-ui-primitives']) {
       try {
